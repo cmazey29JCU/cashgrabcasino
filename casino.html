@@ -1,0 +1,1457 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GoldVault Casino — Play & Win</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --gold: #D4AF37;
+    --gold-light: #F0D060;
+    --gold-dark: #9A7A1A;
+    --bg: #0A0A0F;
+    --bg2: #111118;
+    --bg3: #181825;
+    --card: #1A1A28;
+    --border: rgba(212,175,55,0.18);
+    --text: #F0EBD8;
+    --text-muted: #8A8090;
+    --red: #E84057;
+    --green: #2ECC71;
+    --blue: #4B8EF5;
+    --purple: #9B59B6;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    overflow-x: hidden;
+    cursor: default;
+  }
+
+  /* ── NOISE OVERLAY ── */
+  body::before {
+    content: '';
+    position: fixed; inset: 0; z-index: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+    opacity: 0.025;
+    pointer-events: none;
+  }
+
+  /* ── SCROLLBAR ── */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--gold-dark); border-radius: 3px; }
+
+  /* ─────────────────── NAV ─────────────────── */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 40px;
+    height: 68px;
+    background: rgba(10,10,15,0.85);
+    backdrop-filter: blur(16px);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .nav-logo {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.5rem; font-weight: 900;
+    background: linear-gradient(135deg, var(--gold-light), var(--gold), var(--gold-dark));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    letter-spacing: 0.04em;
+  }
+
+  .nav-logo span { font-style: italic; }
+
+  .nav-links {
+    display: flex; gap: 32px; list-style: none;
+  }
+
+  .nav-links a {
+    text-decoration: none; color: var(--text-muted);
+    font-size: 0.875rem; font-weight: 500; letter-spacing: 0.05em;
+    text-transform: uppercase; transition: color 0.2s;
+  }
+
+  .nav-links a:hover { color: var(--gold); }
+
+  .nav-actions { display: flex; gap: 12px; align-items: center; }
+
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center;
+    padding: 9px 22px; border-radius: 6px;
+    font-family: 'DM Sans', sans-serif; font-size: 0.875rem; font-weight: 600;
+    cursor: pointer; transition: all 0.2s; text-decoration: none; border: none;
+    letter-spacing: 0.03em;
+  }
+
+  .btn-outline {
+    background: transparent; border: 1px solid var(--border);
+    color: var(--text-muted);
+  }
+  .btn-outline:hover { border-color: var(--gold); color: var(--gold); }
+
+  .btn-gold {
+    background: linear-gradient(135deg, var(--gold-light), var(--gold));
+    color: #0A0A0F;
+  }
+  .btn-gold:hover { filter: brightness(1.12); transform: translateY(-1px); box-shadow: 0 6px 24px rgba(212,175,55,0.35); }
+
+  .btn-large { padding: 14px 36px; font-size: 1rem; border-radius: 8px; }
+
+  /* ─────────────────── HERO ─────────────────── */
+  .hero {
+    position: relative; min-height: 100vh;
+    display: flex; align-items: center;
+    padding: 100px 80px 60px;
+    overflow: hidden;
+  }
+
+  .hero-bg {
+    position: absolute; inset: 0; z-index: 0;
+    background:
+      radial-gradient(ellipse 70% 60% at 70% 50%, rgba(212,175,55,0.08) 0%, transparent 70%),
+      radial-gradient(ellipse 50% 80% at 20% 80%, rgba(75,142,245,0.06) 0%, transparent 60%),
+      var(--bg);
+  }
+
+  /* Decorative cards floating in hero */
+  .hero-cards {
+    position: absolute; right: 60px; top: 50%; transform: translateY(-50%);
+    width: 420px; height: 420px; z-index: 1;
+  }
+
+  .float-card {
+    position: absolute;
+    width: 130px; height: 180px;
+    border-radius: 12px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    font-size: 2.8rem;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.6);
+    animation: floatCard 4s ease-in-out infinite;
+  }
+
+  .float-card:nth-child(1) { top: 30px; left: 60px; animation-delay: 0s; background: linear-gradient(145deg, #1e1e30, #141420); }
+  .float-card:nth-child(2) { top: 100px; left: 180px; animation-delay: 0.7s; background: linear-gradient(145deg, #251520, #1a1020); }
+  .float-card:nth-child(3) { top: 200px; left: 40px; animation-delay: 1.4s; background: linear-gradient(145deg, #152020, #0f1a1a); }
+
+  .float-card .suit { font-size: 1.1rem; color: var(--gold); margin-top: 6px; }
+
+  @keyframes floatCard {
+    0%, 100% { transform: translateY(0) rotate(-3deg); }
+    50% { transform: translateY(-14px) rotate(3deg); }
+  }
+
+  .hero-content { position: relative; z-index: 2; max-width: 600px; }
+
+  .hero-badge {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 6px 16px; border-radius: 20px;
+    border: 1px solid var(--border);
+    background: rgba(212,175,55,0.08);
+    font-size: 0.78rem; color: var(--gold); font-weight: 500;
+    letter-spacing: 0.08em; text-transform: uppercase;
+    margin-bottom: 28px;
+  }
+
+  .hero-badge::before {
+    content: ''; width: 6px; height: 6px; border-radius: 50%;
+    background: var(--green); box-shadow: 0 0 8px var(--green);
+    animation: pulse 2s infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; } 50% { opacity: 0.4; }
+  }
+
+  .hero h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2.8rem, 5vw, 4.5rem);
+    line-height: 1.1; font-weight: 900;
+    margin-bottom: 24px;
+  }
+
+  .hero h1 .accent {
+    background: linear-gradient(135deg, var(--gold-light), var(--gold));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  }
+
+  .hero p {
+    font-size: 1.05rem; color: var(--text-muted); line-height: 1.7;
+    margin-bottom: 40px; max-width: 480px;
+  }
+
+  .hero-actions { display: flex; gap: 16px; align-items: center; margin-bottom: 56px; }
+
+  .hero-stats {
+    display: flex; gap: 48px;
+  }
+
+  .stat-item { display: flex; flex-direction: column; gap: 4px; }
+
+  .stat-value {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.8rem; font-weight: 700; color: var(--gold);
+  }
+
+  .stat-label { font-size: 0.8rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.06em; }
+
+  /* ─────────────────── MARQUEE TICKER ─────────────────── */
+  .ticker-bar {
+    background: var(--bg2);
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 0; overflow: hidden;
+    position: relative; z-index: 2;
+  }
+
+  .ticker-track {
+    display: flex; gap: 60px; width: max-content;
+    animation: ticker 22s linear infinite;
+  }
+
+  @keyframes ticker {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+  }
+
+  .ticker-item {
+    display: flex; align-items: center; gap: 10px;
+    font-size: 0.82rem; font-weight: 500; white-space: nowrap;
+  }
+
+  .ticker-item .winner { color: var(--gold); font-weight: 700; }
+  .ticker-item .amount { color: var(--green); }
+  .ticker-item .game { color: var(--text-muted); }
+  .ticker-dot { color: var(--gold); }
+
+  /* ─────────────────── SECTION ─────────────────── */
+  section { padding: 90px 80px; position: relative; z-index: 1; }
+
+  .section-header { text-align: center; margin-bottom: 60px; }
+
+  .section-tag {
+    display: inline-block;
+    font-size: 0.75rem; font-weight: 600; letter-spacing: 0.12em;
+    text-transform: uppercase; color: var(--gold);
+    margin-bottom: 14px;
+  }
+
+  .section-header h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(1.8rem, 3vw, 2.8rem); font-weight: 800;
+    margin-bottom: 16px;
+  }
+
+  .section-header p {
+    font-size: 1rem; color: var(--text-muted); max-width: 520px; margin: 0 auto;
+    line-height: 1.7;
+  }
+
+  /* ─────────────────── GAME GRID ─────────────────── */
+  .games-section { background: var(--bg2); }
+
+  .games-filter {
+    display: flex; justify-content: center; gap: 10px;
+    margin-bottom: 48px; flex-wrap: wrap;
+  }
+
+  .filter-btn {
+    padding: 8px 20px; border-radius: 20px; font-size: 0.85rem; font-weight: 500;
+    border: 1px solid var(--border); background: transparent; color: var(--text-muted);
+    cursor: pointer; transition: all 0.2s; font-family: 'DM Sans', sans-serif;
+  }
+
+  .filter-btn.active, .filter-btn:hover {
+    border-color: var(--gold); color: var(--gold);
+    background: rgba(212,175,55,0.08);
+  }
+
+  .games-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 20px;
+  }
+
+  .game-card {
+    background: var(--card);
+    border-radius: 14px; border: 1px solid var(--border);
+    overflow: hidden; cursor: pointer;
+    transition: transform 0.3s, box-shadow 0.3s;
+    position: relative;
+  }
+
+  .game-card:hover { transform: translateY(-6px); box-shadow: 0 20px 50px rgba(0,0,0,0.5); }
+
+  .game-card:hover .game-overlay { opacity: 1; }
+
+  .game-thumb {
+    height: 160px; display: flex; align-items: center; justify-content: center;
+    font-size: 4rem; position: relative; overflow: hidden;
+  }
+
+  .game-thumb::after {
+    content: '';
+    position: absolute; inset: 0;
+    background: linear-gradient(to top, var(--card) 0%, transparent 60%);
+  }
+
+  .game-overlay {
+    position: absolute; inset: 0;
+    display: flex; align-items: center; justify-content: center;
+    background: rgba(10,10,15,0.6);
+    opacity: 0; transition: opacity 0.3s; z-index: 2;
+  }
+
+  .game-overlay .play-btn {
+    width: 54px; height: 54px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--gold-light), var(--gold));
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.3rem; color: var(--bg); transform: scale(0.8);
+    transition: transform 0.2s; border: none; cursor: pointer;
+  }
+
+  .game-card:hover .play-btn { transform: scale(1); }
+
+  .game-badge {
+    position: absolute; top: 12px; left: 12px; z-index: 3;
+    padding: 3px 10px; border-radius: 4px;
+    font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em;
+  }
+
+  .badge-hot { background: var(--red); color: #fff; }
+  .badge-new { background: var(--green); color: #fff; }
+  .badge-vip { background: linear-gradient(135deg, var(--gold-light), var(--gold)); color: var(--bg); }
+
+  .game-info { padding: 16px 18px; }
+
+  .game-name {
+    font-weight: 600; font-size: 0.95rem; margin-bottom: 6px;
+  }
+
+  .game-meta {
+    display: flex; justify-content: space-between;
+    font-size: 0.78rem; color: var(--text-muted);
+  }
+
+  .game-rtp { color: var(--green); font-weight: 600; }
+
+  /* Game thumbs backgrounds */
+  .gt-slots    { background: linear-gradient(135deg, #1a0a2e, #2d1b4e); }
+  .gt-poker    { background: linear-gradient(135deg, #0d1f0d, #1a3a1a); }
+  .gt-roulette { background: linear-gradient(135deg, #1a0a0a, #3a1010); }
+  .gt-blackjack{ background: linear-gradient(135deg, #0a1a1a, #102828); }
+  .gt-baccarat { background: linear-gradient(135deg, #1a100a, #3a2210); }
+  .gt-dice     { background: linear-gradient(135deg, #0f0f1a, #1a1a3a); }
+
+  /* ─────────────────── LIVE CASINO ─────────────────── */
+  .live-section {}
+
+  .live-grid {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr;
+    gap: 20px;
+  }
+
+  .live-card {
+    border-radius: 16px; overflow: hidden;
+    border: 1px solid var(--border);
+    background: var(--card);
+    position: relative; cursor: pointer;
+    transition: box-shadow 0.3s;
+  }
+
+  .live-card:hover { box-shadow: 0 12px 40px rgba(212,175,55,0.15); }
+
+  .live-card.featured { grid-row: span 2; }
+
+  .live-video {
+    height: 220px; display: flex; align-items: center; justify-content: center;
+    font-size: 5rem; position: relative; overflow: hidden;
+  }
+
+  .live-card.featured .live-video { height: 300px; }
+
+  .live-badge {
+    position: absolute; top: 14px; left: 14px;
+    padding: 4px 10px; border-radius: 4px;
+    background: var(--red); color: #fff;
+    font-size: 0.7rem; font-weight: 700; letter-spacing: 0.1em;
+    display: flex; align-items: center; gap: 5px;
+    animation: livePulse 1.5s infinite;
+    z-index: 2;
+  }
+
+  .live-badge::before {
+    content: ''; width: 6px; height: 6px; border-radius: 50%; background: #fff;
+  }
+
+  @keyframes livePulse {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(232,64,87,0.5); }
+    50% { box-shadow: 0 0 0 5px rgba(232,64,87,0); }
+  }
+
+  .live-players {
+    position: absolute; bottom: 14px; right: 14px; z-index: 2;
+    background: rgba(0,0,0,0.6); backdrop-filter: blur(4px);
+    padding: 4px 10px; border-radius: 20px;
+    font-size: 0.75rem; color: var(--text);
+    display: flex; align-items: center; gap: 5px;
+  }
+
+  .live-players::before {
+    content: '👥'; font-size: 0.7rem;
+  }
+
+  .live-info { padding: 16px 18px; }
+
+  .live-name { font-weight: 700; font-size: 1rem; margin-bottom: 4px; }
+  .live-host { font-size: 0.8rem; color: var(--text-muted); }
+
+  /* Live backgrounds */
+  .lb-roulette { background: radial-gradient(ellipse at center, #3a1010 0%, #1a0505 100%); }
+  .lb-poker    { background: radial-gradient(ellipse at center, #0d2b0d 0%, #071507 100%); }
+  .lb-blackjack{ background: radial-gradient(ellipse at center, #0a1f1f 0%, #050f0f 100%); }
+  .lb-baccarat { background: radial-gradient(ellipse at center, #1a1010 0%, #0d0808 100%); }
+
+  /* ─────────────────── PROMOTIONS ─────────────────── */
+  .promos-section { background: var(--bg2); }
+
+  .promos-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+  }
+
+  .promo-card {
+    border-radius: 16px; overflow: hidden;
+    border: 1px solid var(--border);
+    background: var(--card);
+    padding: 32px 28px;
+    position: relative;
+    transition: transform 0.3s;
+  }
+
+  .promo-card:hover { transform: translateY(-4px); }
+
+  .promo-card::before {
+    content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+    background: linear-gradient(90deg, var(--gold-dark), var(--gold-light), var(--gold-dark));
+  }
+
+  .promo-icon { font-size: 2.5rem; margin-bottom: 20px; }
+
+  .promo-tag {
+    display: inline-block;
+    font-size: 0.7rem; font-weight: 700; letter-spacing: 0.1em;
+    text-transform: uppercase; color: var(--gold);
+    margin-bottom: 10px;
+  }
+
+  .promo-card h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.4rem; font-weight: 800; margin-bottom: 10px;
+  }
+
+  .promo-card p { font-size: 0.9rem; color: var(--text-muted); line-height: 1.6; margin-bottom: 24px; }
+
+  .promo-value {
+    font-family: 'Playfair Display', serif;
+    font-size: 2.2rem; font-weight: 900;
+    background: linear-gradient(135deg, var(--gold-light), var(--gold));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    margin-bottom: 20px;
+  }
+
+  /* ─────────────────── JACKPOT TICKER ─────────────────── */
+  .jackpot-section {
+    background: linear-gradient(135deg, #0d1020 0%, #0a0a0f 100%);
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    text-align: center; padding: 60px 80px;
+  }
+
+  .jackpot-label {
+    font-size: 0.85rem; color: var(--text-muted); text-transform: uppercase;
+    letter-spacing: 0.1em; margin-bottom: 16px;
+  }
+
+  .jackpot-amount {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(3rem, 8vw, 6rem);
+    font-weight: 900;
+    background: linear-gradient(135deg, #fff 0%, var(--gold-light) 30%, var(--gold) 60%, var(--gold-dark) 100%);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    text-shadow: none;
+    animation: goldShimmer 3s ease-in-out infinite;
+    display: inline-block;
+  }
+
+  @keyframes goldShimmer {
+    0%, 100% { filter: brightness(1); }
+    50% { filter: brightness(1.2); }
+  }
+
+  .jackpot-sub {
+    font-size: 0.9rem; color: var(--text-muted); margin-top: 12px;
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+  }
+
+  .jackpot-sub span { color: var(--green); font-weight: 600; }
+
+  /* ─────────────────── PAYMENTS ─────────────────── */
+  .payments-section { padding: 60px 80px; }
+
+  .payments-row {
+    display: flex; justify-content: center; align-items: center;
+    gap: 12px; flex-wrap: wrap; margin-bottom: 20px;
+  }
+
+  .payment-chip {
+    padding: 10px 22px; border-radius: 8px;
+    background: var(--card); border: 1px solid var(--border);
+    font-size: 0.85rem; font-weight: 600; color: var(--text-muted);
+    display: flex; align-items: center; gap: 8px; transition: border-color 0.2s;
+  }
+
+  .payment-chip:hover { border-color: var(--gold); color: var(--gold); }
+  .payment-chip .icon { font-size: 1.1rem; }
+
+  /* ─────────────────── TRUST STRIP ─────────────────── */
+  .trust-strip {
+    display: flex; justify-content: center; gap: 48px;
+    padding: 40px 80px;
+    border-top: 1px solid var(--border);
+    flex-wrap: wrap;
+  }
+
+  .trust-item {
+    display: flex; align-items: center; gap: 12px;
+  }
+
+  .trust-icon { font-size: 1.6rem; }
+
+  .trust-text { display: flex; flex-direction: column; }
+  .trust-title { font-size: 0.9rem; font-weight: 600; }
+  .trust-sub { font-size: 0.75rem; color: var(--text-muted); }
+
+  /* ─────────────────── CTA ─────────────────── */
+  .cta-section {
+    padding: 100px 80px; text-align: center;
+    background: radial-gradient(ellipse 80% 60% at 50% 50%, rgba(212,175,55,0.07) 0%, transparent 70%);
+  }
+
+  .cta-section h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2rem, 4vw, 3.5rem); font-weight: 900;
+    margin-bottom: 20px;
+  }
+
+  .cta-section p {
+    font-size: 1rem; color: var(--text-muted);
+    max-width: 480px; margin: 0 auto 40px; line-height: 1.7;
+  }
+
+  .cta-disclaimer {
+    font-size: 0.75rem; color: var(--text-muted); margin-top: 20px;
+    opacity: 0.7;
+  }
+
+  /* ─────────────────── FOOTER ─────────────────── */
+  footer {
+    background: var(--bg2);
+    border-top: 1px solid var(--border);
+    padding: 60px 80px 40px;
+  }
+
+  .footer-grid {
+    display: grid; grid-template-columns: 2fr 1fr 1fr 1fr;
+    gap: 48px; margin-bottom: 48px;
+  }
+
+  .footer-brand .nav-logo { font-size: 1.3rem; display: block; margin-bottom: 16px; }
+
+  .footer-brand p {
+    font-size: 0.85rem; color: var(--text-muted); line-height: 1.7;
+    max-width: 280px;
+  }
+
+  .footer-col h4 {
+    font-size: 0.8rem; font-weight: 700; text-transform: uppercase;
+    letter-spacing: 0.1em; color: var(--gold); margin-bottom: 20px;
+  }
+
+  .footer-col ul { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+
+  .footer-col ul a {
+    text-decoration: none; color: var(--text-muted); font-size: 0.875rem;
+    transition: color 0.2s;
+  }
+
+  .footer-col ul a:hover { color: var(--text); }
+
+  .footer-bottom {
+    border-top: 1px solid var(--border);
+    padding-top: 28px;
+    display: flex; justify-content: space-between; align-items: center;
+    flex-wrap: wrap; gap: 16px;
+  }
+
+  .footer-bottom p { font-size: 0.8rem; color: var(--text-muted); }
+
+  .footer-badges { display: flex; gap: 10px; align-items: center; }
+
+  .cert-badge {
+    padding: 4px 12px; border-radius: 4px;
+    border: 1px solid var(--border);
+    font-size: 0.7rem; font-weight: 600; color: var(--text-muted);
+    text-transform: uppercase; letter-spacing: 0.06em;
+  }
+
+  /* ─────────────────── MODAL ─────────────────── */
+  .modal-overlay {
+    position: fixed; inset: 0; z-index: 200;
+    background: rgba(0,0,0,0.75); backdrop-filter: blur(8px);
+    display: flex; align-items: center; justify-content: center;
+    opacity: 0; pointer-events: none; transition: opacity 0.3s;
+  }
+
+  .modal-overlay.open { opacity: 1; pointer-events: all; }
+
+  .modal {
+    background: var(--bg3); border: 1px solid var(--border);
+    border-radius: 20px; padding: 48px 44px;
+    width: 100%; max-width: 460px;
+    transform: translateY(20px) scale(0.97);
+    transition: transform 0.3s;
+    position: relative;
+  }
+
+  .modal-overlay.open .modal { transform: translateY(0) scale(1); }
+
+  .modal-close {
+    position: absolute; top: 18px; right: 20px;
+    background: none; border: none; color: var(--text-muted);
+    font-size: 1.3rem; cursor: pointer; padding: 4px;
+    transition: color 0.2s;
+  }
+
+  .modal-close:hover { color: var(--text); }
+
+  .modal h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.8rem; font-weight: 900; margin-bottom: 6px;
+  }
+
+  .modal-sub { font-size: 0.9rem; color: var(--text-muted); margin-bottom: 32px; }
+
+  .modal-tabs {
+    display: flex; gap: 0; margin-bottom: 28px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .modal-tab {
+    padding: 10px 20px; font-size: 0.9rem; font-weight: 600;
+    color: var(--text-muted); border: none; background: none;
+    cursor: pointer; font-family: 'DM Sans', sans-serif;
+    border-bottom: 2px solid transparent; margin-bottom: -1px;
+    transition: all 0.2s;
+  }
+
+  .modal-tab.active { color: var(--gold); border-bottom-color: var(--gold); }
+
+  .form-group { display: flex; flex-direction: column; gap: 8px; margin-bottom: 18px; }
+
+  .form-group label { font-size: 0.82rem; font-weight: 600; color: var(--text-muted); }
+
+  .form-group input {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 8px; padding: 12px 16px;
+    color: var(--text); font-size: 0.95rem; font-family: 'DM Sans', sans-serif;
+    transition: border-color 0.2s; outline: none;
+  }
+
+  .form-group input:focus { border-color: var(--gold); }
+  .form-group input::placeholder { color: var(--text-muted); }
+
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+
+  .modal-footer { text-align: center; margin-top: 16px; font-size: 0.82rem; color: var(--text-muted); }
+  .modal-footer a { color: var(--gold); text-decoration: none; }
+
+  /* ─────────────────── SLOT MACHINE DEMO ─────────────────── */
+  .slot-demo-section { padding: 80px; background: var(--bg2); }
+
+  .slot-machine {
+    max-width: 480px; margin: 0 auto;
+    background: var(--card); border-radius: 20px;
+    border: 1px solid var(--border);
+    padding: 36px; text-align: center;
+    box-shadow: 0 30px 80px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.05);
+  }
+
+  .slot-machine h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.4rem; margin-bottom: 6px;
+  }
+
+  .slot-machine .sub { font-size: 0.82rem; color: var(--text-muted); margin-bottom: 28px; }
+
+  .slot-reels {
+    display: flex; gap: 12px; justify-content: center; margin-bottom: 28px;
+  }
+
+  .reel {
+    width: 100px; height: 100px; border-radius: 12px;
+    background: var(--bg3); border: 2px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 3rem; overflow: hidden;
+    position: relative;
+  }
+
+  .reel.spinning .reel-inner {
+    animation: reelSpin 0.5s steps(6) infinite;
+  }
+
+  .reel-inner { display: block; }
+
+  @keyframes reelSpin {
+    0% { transform: translateY(0); }
+    100% { transform: translateY(-100%); }
+  }
+
+  .slot-bet {
+    display: flex; align-items: center; justify-content: center; gap: 12px;
+    margin-bottom: 20px;
+  }
+
+  .bet-btn {
+    width: 34px; height: 34px; border-radius: 6px;
+    background: var(--bg3); border: 1px solid var(--border);
+    color: var(--text); font-size: 1rem; cursor: pointer; transition: all 0.2s;
+    font-family: 'DM Sans', sans-serif;
+  }
+
+  .bet-btn:hover { border-color: var(--gold); color: var(--gold); }
+
+  .bet-display {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.4rem; font-weight: 700; color: var(--gold);
+    min-width: 80px; text-align: center;
+  }
+
+  .bet-label { font-size: 0.8rem; color: var(--text-muted); }
+
+  .slot-credits {
+    font-size: 0.85rem; color: var(--text-muted);
+    margin-bottom: 20px;
+  }
+
+  .slot-credits span { color: var(--gold); font-weight: 700; font-size: 1rem; }
+
+  .slot-result {
+    min-height: 28px; font-size: 0.95rem; font-weight: 600;
+    color: var(--green); margin-top: 14px;
+  }
+
+  .slot-result.lose { color: var(--red); }
+
+  /* ─────────────────── RESPONSIVE ─────────────────── */
+  @media (max-width: 1100px) {
+    .live-grid { grid-template-columns: 1fr 1fr; }
+    .live-card.featured { grid-row: auto; }
+    .footer-grid { grid-template-columns: 1fr 1fr; }
+  }
+
+  @media (max-width: 900px) {
+    nav { padding: 0 24px; }
+    .nav-links { display: none; }
+    section, .hero { padding: 70px 24px; }
+    .hero { min-height: auto; }
+    .hero-cards { display: none; }
+    .promos-grid { grid-template-columns: 1fr; }
+    .live-grid { grid-template-columns: 1fr; }
+    .hero-stats { gap: 24px; }
+    footer { padding: 48px 24px 32px; }
+    .trust-strip { gap: 24px; padding: 32px 24px; }
+    .payments-section { padding: 40px 24px; }
+    .jackpot-section { padding: 48px 24px; }
+    .slot-demo-section { padding: 48px 24px; }
+    .cta-section { padding: 70px 24px; }
+    .footer-grid { grid-template-columns: 1fr; gap: 28px; }
+    .footer-bottom { flex-direction: column; align-items: flex-start; }
+  }
+
+  @media (max-width: 600px) {
+    .games-grid { grid-template-columns: repeat(2, 1fr); }
+    .slot-reels { gap: 8px; }
+    .reel { width: 80px; height: 80px; font-size: 2.2rem; }
+    .modal { padding: 32px 24px; margin: 16px; }
+    .form-row { grid-template-columns: 1fr; }
+  }
+
+  /* ─────────────────── ENTRANCE ANIMATIONS ─────────────────── */
+  .fade-in {
+    opacity: 0; transform: translateY(24px);
+    transition: opacity 0.6s ease, transform 0.6s ease;
+  }
+  .fade-in.visible { opacity: 1; transform: translateY(0); }
+  .fade-in:nth-child(2) { transition-delay: 0.1s; }
+  .fade-in:nth-child(3) { transition-delay: 0.2s; }
+  .fade-in:nth-child(4) { transition-delay: 0.3s; }
+  .fade-in:nth-child(5) { transition-delay: 0.4s; }
+  .fade-in:nth-child(6) { transition-delay: 0.5s; }
+</style>
+</head>
+<body>
+
+<!-- ═══════════════ NAV ═══════════════ -->
+<nav>
+  <div class="nav-logo">Gold<span>Vault</span></div>
+  <ul class="nav-links">
+    <li><a href="#games">Games</a></li>
+    <li><a href="#live">Live Casino</a></li>
+    <li><a href="#promos">Promotions</a></li>
+    <li><a href="#jackpot">Jackpots</a></li>
+    <li><a href="#slot-demo">Try Free</a></li>
+  </ul>
+  <div class="nav-actions">
+    <button class="btn btn-outline" onclick="openModal('login')">Log In</button>
+    <button class="btn btn-gold" onclick="openModal('register')">Join Now</button>
+  </div>
+</nav>
+
+<!-- ═══════════════ HERO ═══════════════ -->
+<section class="hero">
+  <div class="hero-bg"></div>
+
+  <div class="hero-cards" aria-hidden="true">
+    <div class="float-card"><div>🂡</div><div class="suit">♠</div></div>
+    <div class="float-card"><div>🎰</div><div class="suit">★</div></div>
+    <div class="float-card"><div>🎲</div><div class="suit">◆</div></div>
+  </div>
+
+  <div class="hero-content">
+    <div class="hero-badge">Live & Verified — Licensed Casino</div>
+
+    <h1>
+      Where Fortune<br>
+      <span class="accent">Favours the Bold</span>
+    </h1>
+
+    <p>
+      500+ premium casino games, live dealers, and life-changing jackpots — all in one
+      beautifully crafted platform. Instant withdrawals. Always fair.
+    </p>
+
+    <div class="hero-actions">
+      <button class="btn btn-gold btn-large" onclick="openModal('register')">
+        Claim Welcome Bonus
+      </button>
+      <button class="btn btn-outline btn-large" onclick="document.getElementById('games').scrollIntoView({behavior:'smooth'})">
+        Browse Games
+      </button>
+    </div>
+
+    <div class="hero-stats">
+      <div class="stat-item">
+        <div class="stat-value">500+</div>
+        <div class="stat-label">Casino Games</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-value">$2.4M</div>
+        <div class="stat-label">Progressive Jackpot</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-value">48h</div>
+        <div class="stat-label">Max Withdrawal</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════ TICKER ═══════════════ -->
+<div class="ticker-bar" aria-label="Recent winners">
+  <div class="ticker-track" id="tickerTrack"></div>
+</div>
+
+<!-- ═══════════════ GAMES ═══════════════ -->
+<section class="games-section" id="games">
+  <div class="section-header">
+    <span class="section-tag">Our Collection</span>
+    <h2>Top Casino Games</h2>
+    <p>Hundreds of slots, table games, and instant wins — new titles added every week.</p>
+  </div>
+
+  <div class="games-filter">
+    <button class="filter-btn active" data-filter="all">All Games</button>
+    <button class="filter-btn" data-filter="slots">Slots</button>
+    <button class="filter-btn" data-filter="table">Table Games</button>
+    <button class="filter-btn" data-filter="jackpot">Jackpots</button>
+    <button class="filter-btn" data-filter="new">New</button>
+  </div>
+
+  <div class="games-grid" id="gamesGrid"></div>
+</section>
+
+<!-- ═══════════════ LIVE CASINO ═══════════════ -->
+<section class="live-section" id="live">
+  <div class="section-header">
+    <span class="section-tag">Real Dealers</span>
+    <h2>Live Casino</h2>
+    <p>Streamed in HD from our studios — play with real dealers 24/7.</p>
+  </div>
+
+  <div class="live-grid">
+    <div class="live-card featured">
+      <div class="live-video lb-roulette">
+        <span>🎡</span>
+        <div class="live-badge">Live</div>
+        <div class="live-players">3,241 playing</div>
+      </div>
+      <div class="live-info">
+        <div class="live-name">Lightning Roulette</div>
+        <div class="live-host">Dealer: Sofia R. — 12 seats open</div>
+      </div>
+    </div>
+
+    <div class="live-card">
+      <div class="live-video lb-poker">
+        <span>🃏</span>
+        <div class="live-badge">Live</div>
+        <div class="live-players">1,508 playing</div>
+      </div>
+      <div class="live-info">
+        <div class="live-name">Ultimate Texas Hold'em</div>
+        <div class="live-host">Dealer: Marcus T.</div>
+      </div>
+    </div>
+
+    <div class="live-card">
+      <div class="live-video lb-blackjack">
+        <span>🂱</span>
+        <div class="live-badge">Live</div>
+        <div class="live-players">892 playing</div>
+      </div>
+      <div class="live-info">
+        <div class="live-name">Infinite Blackjack</div>
+        <div class="live-host">Dealer: Alicia M.</div>
+      </div>
+    </div>
+
+    <div class="live-card">
+      <div class="live-video lb-baccarat">
+        <span>🎴</span>
+        <div class="live-badge">Live</div>
+        <div class="live-players">2,110 playing</div>
+      </div>
+      <div class="live-info">
+        <div class="live-name">Speed Baccarat</div>
+        <div class="live-host">Dealer: James K.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════ JACKPOT ═══════════════ -->
+<div class="jackpot-section" id="jackpot">
+  <div class="jackpot-label">🏆 CURRENT PROGRESSIVE JACKPOT</div>
+  <div class="jackpot-amount" id="jackpotAmount">$2,418,349.82</div>
+  <div class="jackpot-sub">
+    Growing every second — <span id="jackpotWinner">last won by S***a from Canada</span> · $1.2M
+  </div>
+</div>
+
+<!-- ═══════════════ SLOT DEMO ═══════════════ -->
+<section class="slot-demo-section" id="slot-demo">
+  <div class="section-header">
+    <span class="section-tag">Try For Free</span>
+    <h2>Demo Slot Machine</h2>
+    <p>Spin with free credits, no deposit required.</p>
+  </div>
+
+  <div class="slot-machine">
+    <h3>Golden Vault Slots</h3>
+    <div class="sub">3-Reel Classic • 96.5% RTP</div>
+
+    <div class="slot-reels">
+      <div class="reel" id="reel1"><span class="reel-inner" id="r1">🍒</span></div>
+      <div class="reel" id="reel2"><span class="reel-inner" id="r2">🍋</span></div>
+      <div class="reel" id="reel3"><span class="reel-inner" id="r3">🔔</span></div>
+    </div>
+
+    <div class="slot-credits">Balance: <span id="credits">1,000</span> credits</div>
+
+    <div class="slot-bet">
+      <div>
+        <button class="bet-btn" onclick="changeBet(-10)">−</button>
+      </div>
+      <div>
+        <div class="bet-label">BET</div>
+        <div class="bet-display" id="betDisplay">10</div>
+      </div>
+      <div>
+        <button class="bet-btn" onclick="changeBet(10)">+</button>
+      </div>
+    </div>
+
+    <button class="btn btn-gold btn-large" id="spinBtn" onclick="spinSlot()" style="width:100%">
+      🎰 SPIN
+    </button>
+
+    <div class="slot-result" id="slotResult"></div>
+  </div>
+</section>
+
+<!-- ═══════════════ PROMOTIONS ═══════════════ -->
+<section class="promos-section" id="promos">
+  <div class="section-header">
+    <span class="section-tag">Offers</span>
+    <h2>Exclusive Promotions</h2>
+    <p>Boost your bankroll with our generous welcome packages and ongoing rewards.</p>
+  </div>
+
+  <div class="promos-grid">
+    <div class="promo-card fade-in">
+      <div class="promo-icon">🎁</div>
+      <div class="promo-tag">New Players</div>
+      <h3>Welcome Bonus</h3>
+      <p>100% match on your first deposit plus 200 free spins on our top slots.</p>
+      <div class="promo-value">+100% + 200 FS</div>
+      <button class="btn btn-gold" onclick="openModal('register')">Claim Bonus</button>
+    </div>
+
+    <div class="promo-card fade-in">
+      <div class="promo-icon">⚡</div>
+      <div class="promo-tag">Weekly Reload</div>
+      <h3>Friday Reload</h3>
+      <p>Every Friday, get a 50% reload bonus up to $500 on your deposit.</p>
+      <div class="promo-value">+50% up to $500</div>
+      <button class="btn btn-gold" onclick="openModal('register')">Get Reload</button>
+    </div>
+
+    <div class="promo-card fade-in">
+      <div class="promo-icon">♛</div>
+      <div class="promo-tag">VIP Program</div>
+      <h3>Loyalty Rewards</h3>
+      <p>Earn points on every bet. Redeem for cash, free spins, and exclusive prizes.</p>
+      <div class="promo-value">Up to 20% Cashback</div>
+      <button class="btn btn-gold" onclick="openModal('register')">Join VIP</button>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════ PAYMENTS ═══════════════ -->
+<div class="payments-section">
+  <div class="section-header" style="margin-bottom:36px">
+    <span class="section-tag">Banking</span>
+    <h2>Fast & Secure Payments</h2>
+    <p>We support all major payment methods with instant deposits and fast withdrawals.</p>
+  </div>
+
+  <div class="payments-row">
+    <div class="payment-chip"><span class="icon">💳</span> Visa</div>
+    <div class="payment-chip"><span class="icon">💳</span> Mastercard</div>
+    <div class="payment-chip"><span class="icon">🏦</span> Bank Transfer</div>
+    <div class="payment-chip"><span class="icon">₿</span> Bitcoin</div>
+    <div class="payment-chip"><span class="icon">Ξ</span> Ethereum</div>
+    <div class="payment-chip"><span class="icon">💠</span> Litecoin</div>
+    <div class="payment-chip"><span class="icon">🅿</span> PayPal</div>
+    <div class="payment-chip"><span class="icon">⚡</span> Skrill</div>
+    <div class="payment-chip"><span class="icon">🌐</span> Neteller</div>
+  </div>
+</div>
+
+<!-- ═══════════════ TRUST ═══════════════ -->
+<div class="trust-strip">
+  <div class="trust-item">
+    <span class="trust-icon">🔒</span>
+    <div class="trust-text">
+      <span class="trust-title">SSL Encrypted</span>
+      <span class="trust-sub">256-bit security on all data</span>
+    </div>
+  </div>
+  <div class="trust-item">
+    <span class="trust-icon">⚖️</span>
+    <div class="trust-text">
+      <span class="trust-title">Licensed & Regulated</span>
+      <span class="trust-sub">Malta Gaming Authority</span>
+    </div>
+  </div>
+  <div class="trust-item">
+    <span class="trust-icon">🎯</span>
+    <div class="trust-text">
+      <span class="trust-title">Provably Fair</span>
+      <span class="trust-sub">All games RNG certified</span>
+    </div>
+  </div>
+  <div class="trust-item">
+    <span class="trust-icon">🛡️</span>
+    <div class="trust-text">
+      <span class="trust-title">Responsible Gaming</span>
+      <span class="trust-sub">Self-exclusion & deposit limits</span>
+    </div>
+  </div>
+  <div class="trust-item">
+    <span class="trust-icon">💬</span>
+    <div class="trust-text">
+      <span class="trust-title">24/7 Support</span>
+      <span class="trust-sub">Live chat & email always open</span>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ CTA ═══════════════ -->
+<section class="cta-section">
+  <h2>Ready to Win Big?</h2>
+  <p>Join over 2 million players. Your first deposit gets a 100% match bonus — start today.</p>
+  <button class="btn btn-gold btn-large" onclick="openModal('register')">
+    Create Free Account
+  </button>
+  <p class="cta-disclaimer">18+ only. Gambling can be addictive. Please play responsibly. T&Cs apply.</p>
+</section>
+
+<!-- ═══════════════ FOOTER ═══════════════ -->
+<footer>
+  <div class="footer-grid">
+    <div class="footer-brand">
+      <span class="nav-logo">Gold<span>Vault</span> Casino</span>
+      <p>GoldVault Casino is licensed and regulated by the Malta Gaming Authority (MGA/CRP/123/2024). Gambling is for 18+ only. Please play responsibly.</p>
+    </div>
+
+    <div class="footer-col">
+      <h4>Casino</h4>
+      <ul>
+        <li><a href="#">Slots</a></li>
+        <li><a href="#">Live Casino</a></li>
+        <li><a href="#">Table Games</a></li>
+        <li><a href="#">Jackpots</a></li>
+        <li><a href="#">New Games</a></li>
+      </ul>
+    </div>
+
+    <div class="footer-col">
+      <h4>Account</h4>
+      <ul>
+        <li><a href="#">Register</a></li>
+        <li><a href="#">Log In</a></li>
+        <li><a href="#">Promotions</a></li>
+        <li><a href="#">VIP Program</a></li>
+        <li><a href="#">Refer a Friend</a></li>
+      </ul>
+    </div>
+
+    <div class="footer-col">
+      <h4>Support</h4>
+      <ul>
+        <li><a href="#">Help Center</a></li>
+        <li><a href="#">Live Chat</a></li>
+        <li><a href="#">Responsible Gambling</a></li>
+        <li><a href="#">Privacy Policy</a></li>
+        <li><a href="#">Terms & Conditions</a></li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="footer-bottom">
+    <p>© 2025 GoldVault Casino Ltd. All rights reserved.</p>
+    <div class="footer-badges">
+      <span class="cert-badge">MGA Licensed</span>
+      <span class="cert-badge">18+</span>
+      <span class="cert-badge">SSL Secure</span>
+      <span class="cert-badge">Fair Play Certified</span>
+    </div>
+  </div>
+</footer>
+
+<!-- ═══════════════ MODAL ═══════════════ -->
+<div class="modal-overlay" id="modalOverlay" onclick="closeModal(event)">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModalDirect()">✕</button>
+    <h2 id="modalTitle">Welcome Back</h2>
+    <p class="modal-sub" id="modalSub">Sign in to your GoldVault account</p>
+
+    <div class="modal-tabs">
+      <button class="modal-tab active" id="tabLogin" onclick="switchTab('login')">Log In</button>
+      <button class="modal-tab" id="tabRegister" onclick="switchTab('register')">Register</button>
+    </div>
+
+    <!-- Login Form -->
+    <div id="loginForm">
+      <div class="form-group">
+        <label>Email Address</label>
+        <input type="email" placeholder="you@example.com">
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <input type="password" placeholder="••••••••">
+      </div>
+      <button class="btn btn-gold btn-large" style="width:100%; margin-top:8px">
+        Log In to Casino
+      </button>
+      <div class="modal-footer">
+        <a href="#">Forgot your password?</a>
+      </div>
+    </div>
+
+    <!-- Register Form -->
+    <div id="registerForm" style="display:none">
+      <div class="form-row">
+        <div class="form-group">
+          <label>First Name</label>
+          <input type="text" placeholder="John">
+        </div>
+        <div class="form-group">
+          <label>Last Name</label>
+          <input type="text" placeholder="Doe">
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Email Address</label>
+        <input type="email" placeholder="you@example.com">
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <input type="password" placeholder="Min. 8 characters">
+      </div>
+      <div class="form-group">
+        <label>Date of Birth</label>
+        <input type="date">
+      </div>
+      <button class="btn btn-gold btn-large" style="width:100%; margin-top:8px">
+        Create Account — Claim Bonus
+      </button>
+      <div class="modal-footer">
+        By registering you confirm you are 18+ and agree to our <a href="#">T&Cs</a>.
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ JAVASCRIPT ═══════════════ -->
+<script>
+// ── DATA ──────────────────────────────────────────────────
+const GAMES = [
+  { name: "Book of Ra", type: "slots", emoji: "📖", bg: "gt-slots", rtp: "96.1%", badge: "hot", provider: "Novomatic" },
+  { name: "Mega Moolah",type: "jackpot",emoji:"🦁", bg: "gt-slots", rtp: "88.1%", badge: "hot", provider: "Microgaming" },
+  { name: "Starburst",  type: "slots",  emoji:"⭐", bg: "gt-slots", rtp: "96.1%", badge: null, provider: "NetEnt" },
+  { name: "Texas Hold'em",type:"table", emoji:"🃏", bg: "gt-poker", rtp: "99.5%", badge: "vip", provider: "Evolution" },
+  { name: "European Roulette",type:"table",emoji:"🎡",bg:"gt-roulette",rtp:"97.3%",badge:null,provider:"Playtech"},
+  { name: "Blackjack Pro",type:"table",emoji:"🂱",bg:"gt-blackjack",rtp:"99.6%",badge:"vip",provider:"Evolution"},
+  { name: "Sweet Bonanza",type:"slots",emoji:"🍬",bg:"gt-slots",rtp:"96.5%",badge:"new",provider:"Pragmatic"},
+  { name: "Gates of Olympus",type:"jackpot",emoji:"⚡",bg:"gt-slots",rtp:"96.5%",badge:"new",provider:"Pragmatic"},
+  { name: "Lightning Dice",type:"table",emoji:"🎲",bg:"gt-dice",rtp:"96.2%",badge:"new",provider:"Evolution"},
+  { name: "Gonzo's Quest",type:"slots",emoji:"🗿",bg:"gt-slots",rtp:"96.0%",badge:null,provider:"NetEnt"},
+  { name: "Baccarat Deluxe",type:"table",emoji:"🎴",bg:"gt-baccarat",rtp:"98.9%",badge:null,provider:"Playtech"},
+  { name: "Aztec Bonanza",type:"slots",emoji:"🌞",bg:"gt-slots",rtp:"96.5%",badge:"new",provider:"Pragmatic"},
+];
+
+const TICKER_DATA = [
+  { winner: "M***k", game: "Mega Moolah", amount: "$143,200" },
+  { winner: "S***a", game: "Lightning Roulette", amount: "$8,450" },
+  { winner: "T***n", game: "Book of Ra", amount: "$3,190" },
+  { winner: "A***i", game: "Blackjack Pro", amount: "$24,000" },
+  { winner: "R***z", game: "Gates of Olympus", amount: "$11,800" },
+  { winner: "C***e", game: "Starburst", amount: "$1,950" },
+  { winner: "D***s", game: "Baccarat Deluxe", amount: "$7,750" },
+  { winner: "P***l", game: "Texas Hold'em", amount: "$15,600" },
+  { winner: "K***y", game: "Sweet Bonanza", amount: "$5,320" },
+  { winner: "J***n", game: "Aztec Bonanza", amount: "$9,100" },
+];
+
+// ── RENDER TICKER ──────────────────────────────────────────
+function buildTicker() {
+  const track = document.getElementById('tickerTrack');
+  const items = [...TICKER_DATA, ...TICKER_DATA]; // doubled for seamless loop
+  track.innerHTML = items.map(d =>
+    `<div class="ticker-item">
+       <span class="winner">${d.winner}</span>
+       <span class="game">just won</span>
+       <span class="amount">${d.amount}</span>
+       <span class="game">on ${d.game}</span>
+       <span class="ticker-dot">✦</span>
+     </div>`
+  ).join('');
+}
+buildTicker();
+
+// ── RENDER GAMES ──────────────────────────────────────────
+let activeFilter = 'all';
+
+function renderGames() {
+  const grid = document.getElementById('gamesGrid');
+  const filtered = activeFilter === 'all' ? GAMES : GAMES.filter(g => g.type === activeFilter);
+  grid.innerHTML = filtered.map(g => `
+    <div class="game-card fade-in">
+      <div class="game-thumb ${g.bg}">
+        <span style="position:relative;z-index:1">${g.emoji}</span>
+        ${g.badge ? `<div class="game-badge badge-${g.badge}">${g.badge}</div>` : ''}
+        <div class="game-overlay">
+          <button class="play-btn" onclick="openModal('register')">▶</button>
+        </div>
+      </div>
+      <div class="game-info">
+        <div class="game-name">${g.name}</div>
+        <div class="game-meta">
+          <span>${g.provider}</span>
+          <span class="game-rtp">RTP ${g.rtp}</span>
+        </div>
+      </div>
+    </div>
+  `).join('');
+  observeFadeIns();
+}
+
+document.querySelectorAll('.filter-btn').forEach(btn => {
+  btn.addEventListener('click', function() {
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    this.classList.add('active');
+    activeFilter = this.dataset.filter;
+    renderGames();
+  });
+});
+
+renderGames();
+
+// ── JACKPOT COUNTER ────────────────────────────────────────
+let jackpot = 2418349.82;
+const jackpotEl = document.getElementById('jackpotAmount');
+
+function updateJackpot() {
+  jackpot += Math.random() * 0.8 + 0.1;
+  jackpotEl.textContent = '$' + jackpot.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+setInterval(updateJackpot, 350);
+
+// ── SLOT MACHINE ───────────────────────────────────────────
+const SYMBOLS = ['🍒','🍋','🔔','7️⃣','🍊','⭐','💎','🃏'];
+const PAYOUTS = {
+  '7️⃣7️⃣7️⃣': 50,
+  '💎💎💎': 30,
+  '⭐⭐⭐': 20,
+  '🔔🔔🔔': 15,
+  '🍒🍒🍒': 10,
+  '🍋🍋🍋': 8,
+  '🍊🍊🍊': 6,
+  '🃏🃏🃏': 5,
+};
+
+let credits = 1000;
+let bet = 10;
+let spinning = false;
+
+function changeBet(d) {
+  bet = Math.max(5, Math.min(100, bet + d));
+  document.getElementById('betDisplay').textContent = bet;
+}
+
+function spinSlot() {
+  if (spinning || credits < bet) return;
+  spinning = true;
+  credits -= bet;
+  updateCreditsDisplay();
+  document.getElementById('slotResult').textContent = '';
+  document.getElementById('spinBtn').disabled = true;
+
+  const reels = ['reel1','reel2','reel3'];
+  reels.forEach(id => document.getElementById(id).classList.add('spinning'));
+
+  const results = [
+    SYMBOLS[Math.floor(Math.random() * SYMBOLS.length)],
+    SYMBOLS[Math.floor(Math.random() * SYMBOLS.length)],
+    SYMBOLS[Math.floor(Math.random() * SYMBOLS.length)],
+  ];
+
+  // Stop reels staggered
+  [0,1,2].forEach((i) => {
+    setTimeout(() => {
+      const reel = document.getElementById(`reel${i+1}`);
+      reel.classList.remove('spinning');
+      document.getElementById(`r${i+1}`).textContent = results[i];
+      if (i === 2) {
+        setTimeout(() => evaluateSpin(results), 200);
+      }
+    }, 600 + i * 300);
+  });
+}
+
+function evaluateSpin(res) {
+  const key = res.join('');
+  const mult = PAYOUTS[key];
+  const resultEl = document.getElementById('slotResult');
+
+  if (mult) {
+    const win = bet * mult;
+    credits += win;
+    resultEl.className = 'slot-result';
+    resultEl.textContent = `🎉 YOU WIN ${win} CREDITS! (${mult}x)`;
+  } else if (res[0] === res[1] || res[1] === res[2]) {
+    const win = Math.floor(bet * 1.5);
+    credits += win;
+    resultEl.className = 'slot-result';
+    resultEl.textContent = `✨ Two of a kind! +${win} credits`;
+  } else {
+    resultEl.className = 'slot-result lose';
+    resultEl.textContent = `No match. Try again!`;
+    if (credits < 5) {
+      setTimeout(() => { credits = 1000; updateCreditsDisplay(); }, 500);
+    }
+  }
+
+  updateCreditsDisplay();
+  spinning = false;
+  document.getElementById('spinBtn').disabled = false;
+}
+
+function updateCreditsDisplay() {
+  document.getElementById('credits').textContent = credits.toLocaleString();
+}
+
+// ── MODAL ──────────────────────────────────────────────────
+function openModal(tab) {
+  document.getElementById('modalOverlay').classList.add('open');
+  document.body.style.overflow = 'hidden';
+  switchTab(tab || 'login');
+}
+
+function closeModal(e) {
+  if (e.target === document.getElementById('modalOverlay')) closeModalDirect();
+}
+
+function closeModalDirect() {
+  document.getElementById('modalOverlay').classList.remove('open');
+  document.body.style.overflow = '';
+}
+
+function switchTab(tab) {
+  const isLogin = tab === 'login';
+  document.getElementById('loginForm').style.display = isLogin ? '' : 'none';
+  document.getElementById('registerForm').style.display = isLogin ? 'none' : '';
+  document.getElementById('tabLogin').classList.toggle('active', isLogin);
+  document.getElementById('tabRegister').classList.toggle('active', !isLogin);
+  document.getElementById('modalTitle').textContent = isLogin ? 'Welcome Back' : 'Join GoldVault';
+  document.getElementById('modalSub').textContent = isLogin ? 'Sign in to your GoldVault account' : 'Create your free account and claim your bonus';
+}
+
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModalDirect(); });
+
+// ── SCROLL FADE-IN ─────────────────────────────────────────
+function observeFadeIns() {
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach(el => { if (el.isIntersecting) el.target.classList.add('visible'); });
+  }, { threshold: 0.1 });
+  document.querySelectorAll('.fade-in').forEach(el => io.observe(el));
+}
+observeFadeIns();
+</script>
+</body>
+</html>
